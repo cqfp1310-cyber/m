@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Il Cuore degli Abissi - Il Grande Quiz 🌊🗝️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Cinzel', serif;
+            background: #020408;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 30%, rgba(15, 28, 48, 0.95) 0%, rgba(2, 4, 8, 0.99) 85%);
+            z-index: -2;
+        }
+
+        /* BEAUTIFUL ANIMATED SEA AT THE BOTTOM */
+        .ocean-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg"><path d="M0 30 C 150 90 350 -30 500 40 C 650 110 900 10 1200 40 L 1200 120 L 0 120 Z" fill="%230b2545" opacity="0.7"/><path d="M0 50 C 200 110 400 0 600 50 C 800 100 1000 20 1200 60 L 1200 120 L 0 120 Z" fill="%231d4ed8" opacity="0.5"/><path d="M0 70 C 180 20 400 110 600 70 C 800 30 1000 90 1200 80 L 1200 120 L 0 120 Z" fill="%2338bdf8" opacity="0.3"/></svg>') repeat-x;
+            background-size: 50% 100%;
+            animation: waveMove 12s linear infinite;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* GENTLE ROCKING LITTLE BOAT */
+        .little-boat {
+            position: absolute;
+            bottom: 40px;
+            left: 10%;
+            font-size: 34px;
+            z-index: 0;
+            animation: boatRock 4s ease-in-out infinite, boatSail 30s linear infinite;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+        }
+
+        @keyframes boatRock {
+            0%, 100% { transform: translateY(0) rotate(-4deg); }
+            50% { transform: translateY(-7px) rotate(4deg); }
+        }
+
+        @keyframes boatSail {
+            0% { left: 5%; transform: scaleX(1); }
+            48% { left: 82%; transform: scaleX(1); }
+            50% { left: 85%; transform: scaleX(-1); }
+            98% { left: 8%; transform: scaleX(-1); }
+            100% { left: 5%; transform: scaleX(-1); }
+        }
+
+        .container {
+            background: rgba(15, 22, 36, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(184, 134, 11, 0.4);
+            border-radius: 24px;
+            padding: 45px 30px;
+            max-width: 620px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.95), inset 0 0 50px rgba(0, 0, 0, 0.6);
+            animation: fadeIn 1.5s ease-out;
+            z-index: 2;
+            margin: 20px 0;
+        }
+
+        .icon-floating {
+            font-size: 55px;
+            margin-bottom: 15px;
+            animation: floatIcon 3s infinite ease-in-out;
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.4));
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #f3e8ff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .intro-text {
+            font-family: 'Lora', serif;
+            font-size: 15.5px;
+            line-height: 1.85;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            font-style: italic;
+            text-align: justify;
+        }
+
+        /* SMART MEMORY SHORTCUT BANNER */
+        #smart-memory-banner {
+            display: none;
+            background: linear-gradient(135deg, #065f46, #047857);
+            border: 1px solid #34d399;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.4);
+            text-align: center;
+        }
+
+        #smart-memory-banner h3 {
+            font-family: 'Cinzel', serif;
+            color: #fef08a;
+            font-size: 16px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        #smart-memory-banner p {
+            font-family: 'Lora', serif;
+            font-size: 14px;
+            color: #e2e8f0;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .btn-playlist-shortcut {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            text-decoration: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Cinzel', serif;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+            transition: all 0.3s ease;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-playlist-shortcut:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.7);
+        }
+
+        .quiz-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .quiz-section.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .quiz-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .quiz-progress, .quiz-score {
+            font-family: 'Cinzel', serif;
+            font-size: 13px;
+            color: #fef08a;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            background: rgba(212, 175, 55, 0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        #timer-box {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: #f43f5e;
+            font-size: 14px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .quiz-box {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .quiz-question {
+            font-family: 'Lora', serif;
+            font-size: 16px;
+            color: #fef08a;
+            margin-bottom: 18px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-btn {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(184, 134, 11, 0.3);
+            color: #e2e8f0;
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-family: 'Cinzel', serif;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quiz-btn:hover {
+            background: rgba(51, 65, 85, 0.9);
+            border-color: rgba(212, 175, 55, 0.7);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .quiz-btn.correct {
+            background: linear-gradient(135deg, #059669, #047857);
+            border-color: #34d399;
+            color: white;
+            box-shadow: 0 0 25px rgba(5, 150, 105, 0.6);
+        }
+
+        .quiz-btn.wrong {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-color: #f87171;
+            color: white;
+            opacity: 0.7;
+        }
+
+        #feedback-msg {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            font-size: 14.5px;
+            margin-bottom: 15px;
+            min-height: 32px;
+            transition: all 0.3s ease;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .btn-action {
+            display: inline-block;
+            background: linear-gradient(135deg, #a66e38, #c49a45, #6b4423);
+            color: #1a0f05;
+            text-decoration: none;
+            padding: 15px 36px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 15px;
+            font-family: 'Cinzel', serif;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(196, 154, 69, 0.6);
+            background: linear-gradient(135deg, #c49a45, #a66e38, #6b4423);
+        }
+
+        .btn-next-q {
+            display: inline-block;
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: 'Cinzel', serif;
+            box-shadow: 0 6px 20px rgba(217, 119, 6, 0.4);
+            cursor: pointer;
+            border: 1px solid rgba(254, 240, 138, 0.5);
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-next-q:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.6);
+        }
+
+        .btn-enter-wrapper {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+            margin-top: 20px;
+        }
+
+        .btn-enter-wrapper.visible {
+            display: block;
+            opacity: 1;
+        }
+
+        .philosophical-note {
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 15px;
+            font-family: 'Lora', serif;
+            font-style: italic;
+            font-size: 14.5px;
+            line-height: 1.8;
+            color: #fef08a;
+            text-align: justify;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon-floating">💎🗝️</div>
+        <h1>Il Cuore degli Abissi</h1>
+
+        <!-- SMART MEMORY SHORTCUT BANNER (Appears if already completed) -->
+        <div id="smart-memory-banner">
+            <h3>✨ Bentornata negli Abissi</h3>
+            <p>Hai già completato il viaggio e sbloccato lo scrigno su questo dispositivo.</p>
+            <a href="scrigno.html" class="btn-playlist-shortcut">
+                <span>🎵</span> Apri direttamente lo Scrigno / Playlist
+            </a>
+        </div>
+
+        <!-- INTRO SCREEN -->
+        <div id="introSection">
+            <p class="intro-text">
+                Se ci tieni a capire cosa c'è in questo cuore...<br>
+                dovrai prima rispondere alle 10 domande sulle Gemme dell'Infinito (Marvel), su Hunger Games e sulle prove speciali degli abissi.<br><br>
+                <em>Nota bene:</em> Il punteggio finale è rigorosamente <strong>segreto</strong>! Ma non temere mai, neanche quando scendi in negativo: vai sempre fino in fondo, perché non sai mai cosa potrebbe accadere anche nel finale con meno punti possibili. Sii sincera, non barare, e soprattutto... <strong>Never give up</strong> fino alla fine!
+            </p>
+            <button class="btn-action" onclick="startQuiz()">Inizia il Quiz</button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div class="quiz-section" id="quizSection">
+            <div class="quiz-header-info">
+                <div class="quiz-progress" id="quizProgress">Domanda 1 di 10</div>
+                <div class="quiz-score" id="quizScore">Punti: 0</div>
+            </div>
+            <div id="timer-box">⏱️ Tempo per riflettere: <span id="timeLeft">20</span>s</div>
+            <div class="quiz-box" id="quizContainer">
+                <div class="quiz-question" id="quizQuestion">Caricamento domanda...</div>
+                <div class="quiz-options" id="quizOptions"></div>
+            </div>
+
+            <div id="feedback-msg"></div>
+
+            <div class="btn-enter-wrapper" id="enterWrapper">
+                <a href="scrigno.html" class="btn-action" id="openChestBtn">🔓 Vai all'apertura dello scrigno</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Magnificent Bottom Ocean Waves & Little Sailing Boat -->
+    <div class="ocean-bottom">
+        <div class="waves"></div>
+        <div class="little-boat">⛵</div>
+    </div>
+
+    <script>
+        // Check Smart Memory on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('dicaCompleted') === 'true') {
+                document.getElementById('smart-memory-banner').style.display = 'block';
+                document.getElementById('introSection').style.display = 'none';
+            }
+        });
+
+        const questions = [
+            // --- MARVEL: GEMME DELL'INFINITO (4) ---
+            {
+                category: "Marvel - Gemme (1/4)",
+                question: "Quale Gemma dell'Infinito si trova sulla Terra ed è custodita nell'Occhio di Agamotto?",
+                options: [
+                    "A) La Gemma dello Spazio",
+                    "B) La Gemma del Tempo",
+                    "C) La Gemma della Mente",
+                    "D) La Gemma della Realtà"
+                ],
+                correct: 1
+            },
+            {
+                category: "Marvel - Gemme (2/4)",
+                question: "Di che colore è la Gemma della Mente, incastonata originariamente nello scettro di Loki?",
+                options: [
+                    "A) Blu",
+                    "B) Viola",
+                    "C) Gialla",
+                    "D) Rossa"
+                ],
+                correct: 2
+            },
+            {
+                category: "Marvel - Gemme (3/4)",
+                question: "Su quale pianeta desolato si trova la Gemma dell'Anima in cambio di un sacrificio d'amore?",
+                options: [
+                    "A) Vormir",
+                    "B) Morag",
+                    "C) Xandar",
+                    "D) Sakaar"
+                ],
+                correct: 0
+            },
+            {
+                category: "Marvel - Gemme (4/4)",
+                question: "Quale Gemma dell'Infinito era custodita all'interno del Tesseract (il cubo cosmico)?",
+                options: [
+                    "A) La Gemma del Potere",
+                    "B) La Gemma della Realtà",
+                    "C) La Gemma dell'Anima",
+                    "D) La Gemma dello Spazio"
+                ],
+                correct: 3
+            },
+
+            // --- HUNGER GAMES (4) ---
+            {
+                category: "Hunger Games (5/8)",
+                question: "Qual è il celebre soprannome con cui viene chiamata Katniss Everdeen nella rivolta?",
+                options: [
+                    "A) La Ghiandaia Imitatrice",
+                    "B) La Rosa di Capitol City",
+                    "C) La Freccia del Distretto 12",
+                    "D) Il Fuoco dei Ribelli"
+                ],
+                correct: 0
+            },
+            {
+                category: "Hunger Games (6/8)",
+                question: "In quale Distretto è nata e cresciuta Katniss?",
+                options: [
+                    "A) Distretto 4",
+                    "B) Distretto 11",
+                    "C) Distretto 12",
+                    "D) Distretto 8"
+                ],
+                correct: 2
+            },
+            {
+                category: "Hunger Games (7/8)",
+                question: "Come si chiama il brillante e fedele stilista personale di Katniss?",
+                options: [
+                    "A) Caesar Flickerman",
+                    "B) Haymitch Abernathy",
+                    "C) Plutarch Heavensbee",
+                    "D) Cinna"
+                ],
+                correct: 3
+            },
+            {
+                category: "Hunger Games (8/8)",
+                question: "Come si chiama la sfarzosa capitale di Panem?",
+                options: [
+                    "A) Capitol City",
+                    "B) Panem Prime",
+                    "C) District Central",
+                    "D) Megalopoli"
+                ],
+                correct: 0
+            },
+
+            // --- SPECIALI (2) ---
+            {
+                category: "Speciale (9/10)",
+                question: "Quanto sono bello da 1 a 10?",
+                options: [
+                    "🔥 A) 10 (Ovviamente!)"
+                ],
+                correct: -99, // Trick question
+                isTimerTrick: true
+            },
+            {
+                category: "Speciale (10/10)",
+                question: "Saresti pronta a scendere in fondo all'inferno e superare ogni prova per amore?",
+                options: [
+                    "A) No, preferisco la superficie",
+                    "B) Sì, per sempre e oltre ogni abisso",
+                    "C) Dipende dal destino",
+                    "D) Solo se la strada è facile"
+                ],
+                isAllCorrectWithMeaning: true,
+                meanings: [
+                    "🌊 *Significato:* Hai scelto la superficie, ma l'amore profondo non teme gli abissi: prima o poi, il richiamo del cuore ci riporta sempre dove il mare è più vero.",
+                    "🔥 *Significato:* Hai scelto l'infinito. È questa la promessa che rende l'amore una dannazione meravigliosa, capace di sfidare il tempo e lo spazio.",
+                    "🧭 *Significato:* Hai scelto il destino. A volte ci affidiamo alle correnti, ma le anime destinate a incontrarsi trovano sempre la rotta, anche nella notte più buia.",
+                    "⚡ *Significato:* Hai cercato la facilità, ma i veri tesori negli abissi si trovano solo affrontando le tempeste più grandi. E noi le abbiamo superate tutte."
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let trickTimer = null;
+        let countdownInterval = null;
+
+        function startQuiz() {
+            const intro = document.getElementById('introSection');
+            const quiz = document.getElementById('quizSection');
+
+            intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                quiz.classList.add('active');
+                loadQuestion();
+            }, 600);
+        }
+
+        function loadQuestion() {
+            if (trickTimer) clearTimeout(trickTimer);
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            const timerBox = document.getElementById('timer-box');
+            timerBox.style.display = 'none';
+
+            const q = questions[currentQuestion];
+            document.getElementById('quizProgress').innerText = q.category;
+            document.getElementById('quizScore').innerText = 'Punti: ' + score;
+            document.getElementById('quizQuestion').innerText = q.question;
+            document.getElementById('feedback-msg').innerText = '';
+
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(btn, idx, q);
+                optionsContainer.appendChild(btn);
+            });
+
+            if (q.isTimerTrick) {
+                timerBox.style.display = 'block';
+                let timeLeft = 20;
+                document.getElementById('timeLeft').innerText = timeLeft;
+
+                countdownInterval = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timeLeft').innerText = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(countdownInterval);
+                    }
+                }, 1000);
+
+                trickTimer = setTimeout(() => {
+                    handleTimerSuccess();
+                }, 20000);
+            }
+        }
+
+        let answeredCurrent = false;
+
+        function handleTimerSuccess() {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            if (countdownInterval) clearInterval(countdownInterval);
+            document.getElementById('timer-box').style.display = 'none';
+
+            const buttons = document.querySelectorAll('.quiz-btn');
+            const feedback = document.getElementById('feedback-msg');
+
+            score++;
+            buttons.forEach(btn => btn.disabled = true);
+            feedback.style.color = '#34d399';
+            feedback.innerHTML = '✨ <strong>GENIALE!</strong> Hai aspettato 20 secondi senza rispondere... Perché quando una persona ti piace davvero, non c\'è definizione al voto! La vera risposta era non rispondere. (+1 punto) 😌❤️<br><br><button class="btn-next-q" onclick="goToNextQuestion()">Ultima domanda che descrive ciò che sei →</button>';
+            document.getElementById('quizScore').innerText = 'Punti: ' + score;
+        }
+
+        function goToNextQuestion() {
+            currentQuestion++;
+            answeredCurrent = false;
+            loadQuestion();
+        }
+
+        function checkAnswer(button, idx, q) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            if (trickTimer) clearTimeout(trickTimer);
+            if (countdownInterval) clearInterval(countdownInterval);
+            document.getElementById('timer-box').style.display = 'none';
+
+            const buttons = document.querySelectorAll('.quiz-btn');
+            const feedback = document.getElementById('feedback-msg');
+
+            // Question 9: Trick Question
+            if (currentQuestion === 8) {
+                score--;
+                button.classList.add('wrong');
+                buttons.forEach(btn => btn.disabled = true);
+                feedback.style.color = '#f87171';
+                feedback.innerHTML = '❌ <strong>TRANELLO!</strong> Hai risposto troppo in fretta! Avresti dovuto aspettare 20 secondi... Quando una persona ti piace, non c\'è definizione al voto. <br><br><em>Comunque grazie del 10, lo so che sono bellissimissimo! 😎</em> (-1 punto) 😜<br><br><button class="btn-next-q" onclick="goToNextQuestion()">Ultima domanda che descrive ciò che sei →</button>';
+                document.getElementById('quizScore').innerText = 'Punti: ' + score;
+                return;
+            }
+
+            // Question 10: All options correct with deep poetic meaning + philosophical note!
+            if (q.isAllCorrectWithMeaning) {
+                score++;
+                button.classList.add('correct');
+                buttons.forEach(btn => btn.disabled = true);
+                feedback.style.color = '#34d399';
+
+                let philosophicalNote = `
+                    <div class="philosophical-note">
+                        💭 <strong>A parte questo...</strong><br>
+                        Anche se il punteggio non è sufficiente, con me non sei in prova ma in un viaggio fatto di esperienze ed emozioni. La finta prova serve solo per metterti pressione; ricorda: i nervi saldi sono la cosa che ci permette di camminare nella vita in modo non comune agli altri, e i test sono solo una sfaccettatura di qualcosa creato dalla società o da menti che non sanno che il vero potenziale può nascondersi in mille mondi differenti del nostro cervello, che dinanzi alle emozioni possono ampliarsi o rimpicciolirsi.
+                    </div>
+                `;
+
+                feedback.innerHTML = q.meanings[idx] + '<br><br>✨ <em>(+1 punto)</em>' + philosophicalNote;
+                document.getElementById('quizScore').innerText = 'Punti: ' + score;
+                document.getElementById('quizContainer').style.display = 'none';
+                document.getElementById('enterWrapper').classList.add('visible');
+                return;
+            }
+
+            // Standard Questions
+            let isCorrect = (idx === q.correct);
+            if (isCorrect) {
+                score++;
+                button.classList.add('correct');
+                buttons.forEach(btn => btn.disabled = timeOut = true); // wait, true
+                buttons.forEach(btn => btn.disabled = true);
+                feedback.style.color = '#34d399';
+                feedback.innerText = '✨ Risposta esatta! (+1 punto)';
+                document.getElementById('quizScore').innerText = 'Punti: ' + score;
+
+                setTimeout(() => {
+                    currentQuestion++;
+                    answeredCurrent = false;
+                    if (currentQuestion < questions.length) {
+                        loadQuestion();
+                    } else {
+                        document.getElementById('quizContainer').style.display = 'none';
+                        feedback.style.fontSize = '18px';
+                        feedback.innerText = `🏆 Quiz completato! Punteggio finale: ${score} / 10. Il sigillo degli abissi è spezzato.`;
+                        document.getElementById('enterWrapper').classList.add('visible');
+                    }
+                }, 1400);
+            } else {
+                score--;
+                button.classList.add('wrong');
+                feedback.style.color = '#f87171';
+                feedback.innerText = '❌ Errato! (-1 punto)';
+                document.getElementById('quizScore').innerText = 'Punti: ' + score;
+
+                setTimeout(() => {
+                    button.classList.remove('wrong');
+                    answeredCurrent = false;
+                }, 1200);
+            }
+        }
+    </script>
+</body>
+</html>

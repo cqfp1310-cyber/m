@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lo Scrigno e il Sigillo degli Abissi 🏴‍☠️🤎🦋</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Cinzel', serif;
+            background: #020408;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 35%, rgba(15, 23, 42, 0.95) 0%, rgba(2, 4, 8, 0.99) 85%);
+            z-index: -1;
+        }
+
+        .main-wrapper {
+            max-width: 620px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        #chest-stage {
+            background: rgba(15, 22, 36, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(184, 134, 11, 0.4);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.95), inset 0 0 50px rgba(0, 0, 0, 0.6);
+            position: relative;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        #chest-stage.fade-out {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            color: #f3e8ff;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .subtitle-intro {
+            color: #94a3b8;
+            font-size: 15px;
+            font-family: 'Lora', serif;
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+
+        .chest-svg-container {
+            position: relative;
+            width: 340px;
+            height: 220px;
+            margin: 0 auto 20px auto;
+            filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.95));
+            perspective: 1000px;
+        }
+
+        .chest-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* Lid opening animation */
+        .chest-lid-group {
+            transform-origin: 40px 85px;
+            transition: transform 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .chest-lid-group.open {
+            transform: rotate(-48deg) translateY(-25px);
+        }
+
+        /* BUTTERFLY SWARM */
+        .butterfly-container {
+            position: absolute;
+            top: 90px;
+            left: 55%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 0px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .animated-butterfly {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            opacity: 0;
+            filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.9));
+            animation: flyPath 3.5s forwards ease-out;
+        }
+
+        .left-wing {
+            transform-origin: 50% 50%;
+            animation: flapLeft 0.22s infinite alternate ease-in-out;
+        }
+
+        .right-wing {
+            transform-origin: 50% 50%;
+            animation: flapRight 0.22s infinite alternate ease-in-out;
+        }
+
+        @keyframes flapLeft {
+            0% { transform: scaleX(1) rotate(0deg); }
+            100% { transform: scaleX(0.2) rotate(15deg); }
+        }
+
+        @keyframes flapRight {
+            0% { transform: scaleX(1) rotate(0deg); }
+            100% { transform: scaleX(0.2) rotate(-15deg); }
+        }
+
+        @keyframes flyPath {
+            0% {
+                transform: translate(0, 0) scale(0.2) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* Key Interaction */
+        .key-box {
+            position: relative;
+            height: 50px;
+            margin-bottom: 15px;
+        }
+
+        .key-element {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 38px;
+            cursor: pointer;
+            user-select: none;
+            filter: drop-shadow(0 4px 12px rgba(212, 175, 55, 0.7));
+            transition: transform 0.4s ease;
+            z-index: 10;
+        }
+
+        .key-element.animating {
+            animation: keyAction 1.2s forwards cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes keyAction {
+            0% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+            35% { transform: translateX(-50%) translateY(-45px) rotate(0deg); }
+            70% { transform: translateX(-50%) translateY(-45px) rotate(360deg); }
+            100% { transform: translateX(-50%) translateY(-45px) rotate(360deg) scale(0.8); opacity: 0.4; }
+        }
+
+        /* QUIZ UNDER THE CHEST */
+        .quiz-container-under {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(184, 134, 11, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        .quiz-question {
+            font-family: 'Lora', serif;
+            font-size: 15px;
+            color: #fef08a;
+            margin-bottom: 15px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quiz-btn {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(184, 134, 11, 0.3);
+            color: #e2e8f0;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-family: 'Cinzel', serif;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .quiz-btn:hover {
+            background: rgba(51, 65, 85, 0.9);
+            border-color: rgba(212, 175, 55, 0.7);
+        }
+
+        .quiz-btn.correct {
+            background: linear-gradient(135deg, #059669, #047857);
+            border-color: #34d399;
+            color: white;
+        }
+
+        .quiz-btn.wrong {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            border-color: #f87171;
+            color: white;
+        }
+
+        #feedback-msg {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            font-size: 14px;
+            margin-top: 15px;
+            text-align: center;
+            min-height: 24px;
+        }
+
+        /* FLYING PARCHMENT CARD */
+        #flying-parchment {
+            position: fixed;
+            top: 42%;
+            left: 50%;
+            width: 45px;
+            height: 32px;
+            background: rgba(15, 22, 36, 0.99);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(184, 134, 11, 0.8);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.1);
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        #flying-parchment.emerging {
+            opacity: 1;
+            top: 36%;
+            width: 100px;
+            height: 70px;
+            transform: translate(-50%, -50%) scale(0.4);
+        }
+
+        #flying-parchment.active {
+            opacity: 1;
+            top: 50%;
+            left: 50%;
+            width: 90%;
+            max-width: 600px;
+            height: auto;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 45px 35px;
+            border-radius: 24px;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.98);
+            transition: all 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .parchment-content {
+            opacity: 1;
+        }
+
+        .content-subtitle {
+            text-align: center;
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: #fef08a;
+            margin-bottom: 25px;
+            font-size: 17px;
+            border-bottom: 1px solid rgba(184, 134, 11, 0.3);
+            padding-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .dedication-body {
+            font-family: 'Lora', serif;
+            font-size: 16px;
+            line-height: 1.9;
+            color: #cbd5e1;
+            margin-bottom: 35px;
+            white-space: pre-line;
+            text-align: justify;
+        }
+
+        .btn-youtube-wrapper {
+            text-align: center;
+        }
+
+        .btn-youtube {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            text-decoration: none;
+            padding: 15px 32px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 15px;
+            font-family: 'Cinzel', serif;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+            transition: all 0.3s ease;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-youtube:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.7);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+            transition: color 0.2s;
+        }
+        .back-link:hover {
+            color: #fef08a;
+        }
+
+        /* PLAYLIST MODAL PRESENTATION */
+        .playlist-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 4, 8, 0.92);
+            backdrop-filter: blur(15px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .playlist-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .playlist-modal-content {
+            background: rgba(15, 22, 36, 0.98);
+            border: 1px solid rgba(184, 134, 11, 0.6);
+            border-radius: 24px;
+            padding: 45px 35px;
+            max-width: 580px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95);
+            transform: scale(0.9);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .playlist-modal.active .playlist-modal-content {
+            transform: scale(1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 28px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-modal:hover {
+            color: #fef08a;
+        }
+
+        .modal-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .playlist-modal h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 22px;
+            color: #fef08a;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .modal-dedication {
+            font-family: 'Lora', serif;
+            font-size: 15.5px;
+            line-height: 1.85;
+            color: #cbd5e1;
+            margin-bottom: 30px;
+            text-align: justify;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <!-- Chest Stage with Quiz Underneath -->
+        <div id="chest-stage">
+            <h1>Lo Scrigno di Davy Jones</h1>
+            <p class="subtitle-intro">Rispondi al sigillo per girare la chiave...</p>
+
+            <div class="chest-svg-container">
+                <div class="butterfly-container" id="butterflyContainer"></div>
+
+                <svg class="chest-svg" viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <filter id="photorealWood" x="0%" y="0%" width="100%" height="100%">
+                            <feTurbulence type="fractalNoise" baseFrequency="0.03 0.85" numOctaves="5" result="noise" seed="15"/>
+                            <feColorMatrix type="matrix" values="
+                                0.5 0 0 0 0.25
+                                0.35 0 0 0 0.15
+                                0.18 0 0 0 0.05
+                                0 0 0 1 0" in="noise" result="coloredNoise"/>
+                            <feDiffuseLighting in="coloredNoise" lighting-color="#e6c594" surfaceScale="4" result="light">
+                                <feDistantLight azimuth="55" elevation="45"/>
+                            </feDiffuseLighting>
+                            <feBlend mode="multiply" in="SourceGraphic" in2="light" result="blended"/>
+                        </filter>
+
+                        <linearGradient id="warmWood" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#7a4a28" />
+                            <stop offset="35%" stop-color="#543118" />
+                            <stop offset="70%" stop-color="#3d220e" />
+                            <stop offset="100%" stop-color="#211107" />
+                        </linearGradient>
+
+                        <linearGradient id="woodCarving" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#4a2c16" />
+                            <stop offset="100%" stop-color="#261408" />
+                        </linearGradient>
+
+                        <linearGradient id="wingGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef08a" />
+                            <stop offset="50%" stop-color="#f59e0b" />
+                            <stop offset="100%" stop-color="#d97706" />
+                        </linearGradient>
+                        <linearGradient id="wingGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fbcfe8" />
+                            <stop offset="50%" stop-color="#f472b6" />
+                            <stop offset="100%" stop-color="#db2777" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Chest Base Body -->
+                    <g id="chestBase">
+                        <rect x="25" y="85" width="250" height="105" rx="8" fill="url(#warmWood)" stroke="#140a04" stroke-width="3.5" filter="url(#photorealWood)"/>
+
+                        <!-- Left Panel with Wood-Carved Heart -->
+                        <rect x="38" y="98" width="75" height="80" rx="4" fill="url(#woodCarving)" stroke="#140a04" stroke-width="2"/>
+                        <g transform="translate(75.5, 138) scale(0.8)">
+                            <path d="M 0 17 C -16 2 -38 -15 -38 -32 C -38 -48 -16 -52 0 -36 C 16 -52 38 -48 38 -32 C 38 -15 16 2 0 17 Z" fill="#1a0f08" opacity="0.85"/>
+                            <path d="M 0 15 C -15 0 -35 -15 -35 -30 C -35 -45 -15 -50 0 -35 C 15 -50 35 -45 35 -30 C 35 -15 15 0 0 15 Z" fill="url(#woodCarving)" stroke="#1a0a04" stroke-width="2.5"/>
+                        </g>
+
+                        <!-- Right Panel with Wood-Carved Heart -->
+                        <rect x="187" y="98" width="75" height="80" rx="4" fill="url(#woodCarving)" stroke="#1a0a04" stroke-width="2"/>
+                        <g transform="translate(224.5, 138) scale(0.8)">
+                            <path d="M 0 17 C -16 2 -38 -15 -38 -32 C -38 -48 -16 -52 0 -36 C 16 -52 38 -48 38 -32 C 38 -15 16 2 0 17 Z" fill="#1a0f08" opacity="0.85"/>
+                            <path d="M 0 15 C -15 0 -35 -15 -35 -30 C -35 -45 -15 -50 0 -35 C 15 -50 35 -45 35 -30 C 35 -15 15 0 0 15 Z" fill="url(#woodCarving)" stroke="#1a0a04" stroke-width="2.5"/>
+                        </g>
+
+                        <!-- Center Lock & Seal -->
+                        <g transform="translate(150, 138)">
+                            <circle cx="0" cy="0" r="46" fill="url(#woodCarving)" stroke="#1a0a04" stroke-width="3"/>
+                            <path d="M 0 -46 L 0 -39 M 33 -33 L 28 -28 M 46 0 L 39 0 M 33 33 L 28 28 M 0 46 L 0 39 M -33 33 L -28 28 M -46 0 L -39 0 M -33 -33 L -28 -28" stroke="#6b4423" stroke-width="3"/>
+                            <circle cx="0" cy="0" r="36" fill="#1f1007" stroke="#3d220e" stroke-width="2.5"/>
+                            <path d="M -11 -22 C -24 -12 -24 12 -11 22 C -18 12 -18 -12 -11 -22 Z" fill="#3d220e"/>
+                            <path d="M 11 -22 C 24 -12 24 12 11 22 C 18 12 18 -12 11 -22 Z" fill="#3d220e"/>
+                            <rect x="-8" y="-20" width="16" height="40" rx="4.5" fill="#0d0603" stroke="#543118" stroke-width="2.5"/>
+                            <circle cx="0" cy="-8" r="4.5" fill="#020408"/>
+                            <path d="M -3.5 -8 L 3.5 -8 L 4 14 L -4 14 Z" fill="#020408"/>
+                        </g>
+
+                        <rect x="25" y="78" width="250" height="11" fill="url(#woodCarving)" stroke="#1a0a04" stroke-width="2"/>
+                    </g>
+
+                    <!-- Chest Lid (Arched Carved Lid) -->
+                    <g id="chestLid" class="chest-lid-group">
+                        <path d="M 25 85 Q 150 10 275 85 Z" fill="url(#warmWood)" stroke="#1a0a04" stroke-width="3.5" filter="url(#photorealWood)"/>
+                        <path d="M 60 65 Q 75 42 90 58 T 120 42" fill="none" stroke="#261408" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M 180 65 Q 195 42 210 58 T 240 42" fill="none" stroke="#261408" stroke-width="6" stroke-linecap="round"/>
+                        <rect x="140" y="62" width="20" height="26" rx="3.5" fill="url(#woodCarving)" stroke="#1a0a04" stroke-width="2.5"/>
+                        <circle cx="150" cy="72" r="5" fill="#0d0603"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="key-box">
+                <div class="key-element" id="keyIcon">🗝️</div>
+            </div>
+
+            <!-- QUIZ QUESTION RIGHT UNDER THE CHEST -->
+            <div class="quiz-container-under" id="quizContainerUnder">
+                <div class="quiz-question">Qual è la vera natura del legame tra Davy Jones e Calypso, l'amore maledetto e dannato per l'eternità?</div>
+                <div class="quiz-options">
+                    <button class="quiz-btn" onclick="checkChestQuiz(this, false)">A) Un legame superficiale destinato a spegnersi con i venti</button>
+                    <button class="quiz-btn" onclick="checkChestQuiz(this, true)">B) Un amore straziante e immortale, dove il dolore di un cuore spezzato trasforma l'oceano in un eterno abisso</button>
+                    <button class="quiz-btn" onclick="checkChestQuiz(this, false)">C) Un semplice patto commerciale tra divinità dei flutti</button>
+                </div>
+                <div id="feedback-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLYING PARCHMENT CARD -->
+    <div id="flying-parchment">
+        <div class="parchment-content">
+            <div class="content-subtitle">"Il vero amore è colui che ti rende dannato per l'eternità."</div>
+
+            <div class="dedication-body">
+Se lo stai guardando stai aprendo lo scrigno di Davy Jones.
+
+E penso che il vero amore sia una maledizione. Se l'universo non si allinea in modo da rendere tutto impossibile, sta' ben certo non è vero amore: che voi siate distanti o che voi siate insieme, farà di tutto per renderlo impossibile. Basta guardare i più grandi poeti, caduti per mano dell'amore; basta guardare il fatto che la maggior parte dei veri amori ti guardano passare con occhi di nostalgia per quello che sarebbe potuto essere ma il destino non ha voluto.
+
+Il vero amore è passeggero, sarà sempre sfuggente, sfuggirà dalle tue dita e dovrai rincorrerlo, ma forse fa parte delle emozioni indelebili che nulla potrà cancellare. Non finirà con un tradimento o con incomprensioni: mangerà il tuo cervello e il tuo cuore, facendoti rivivere i momenti che bruceranno l'anima e alimentandone le emozioni come un treno a carbone che aumenterà la sua velocità, dannando dentro e regalandoti un'emozione unica, come un quadro di Van Gogh: unico, con colori mai visti prima, una melodia che não conoscevi di volere perché fa male, fa bruciare, ma nulla che não vorresti provare e riprovare.
+
+Tenuta dentro di te è un dolore che vuoi sempre riprovare, farà strano eppure ne avremo bisogno, ne vorremmo ricercare e ne vorremmo assaggiare sempre di più, come una frusta che ad ogni flagellazione regala un dolore unico insieme a un'emozione unica.
+
+Ma la domanda è: saresti pronto a scendere in fondo all'inferno come ha fatto Dante per quell'amore? Anche se non è sicuro sia eterno, anche se não è sicuro che sia tuo per sempre? Cosa sei disposto a perdere, cosa perderesti per ciò?
+
+Pensare che siamo gli unici nella vita di quelle persone o che lo saremo per sempre è una pazzia? Forse sì, o forse deve essere corrisposto, ma questo comunque não darà certezze. L'unica certezza è che l'amore vero è colui che ti rende dannato per l'eternità.
+            </div>
+
+            <div class="btn-youtube-wrapper">
+                <button onclick="openPlaylistModal()" class="btn-youtube">
+                    <span>🎵</span> Ascolta la playlist (solo se sei nel mood)
+                </button>
+                <br>
+                <a href="index.html" class="back-link">← Torna all'inizio</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLAYLIST MODAL PRESENTATION -->
+    <div id="playlist-modal" class="playlist-modal">
+        <div class="playlist-modal-content">
+            <span class="close-modal" onclick="closePlaylistModal()">&times;</span>
+            <div class="modal-icon">🎶❤️</div>
+            <h2>You Are My Sanctuary</h2>
+            <p class="modal-dedication">
+                Non provavo dei sentimenti così forti da anni...<br>
+                Hai acceso una parte di me che non sapeva più provare affetto.<br><br>
+                Ascolta attentamente ogni singola parola di questa playlist: ogni brano suona forte dentro di me e spiega esattamente come mi sento in tante occasioni, come quando alle 3 di notte facevano rumore.<br><br>
+                Ti sto dando un pezzo del mio cuore, come un santuario che custodisce un frammento di me rimasto spento per anni e acceso da una forte emozione improvvisa.<br><br>
+                <em>You are my sanctuary.</em>
+            </p>
+            <a href="https://youtube.com/playlist?list=PLH3yB1Gprv4E&si=QKmuA_pjXg5aqX6Y" target="_blank" class="btn-youtube">
+                <span>🎵</span> Vai alla Playlist su YouTube
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function checkChestQuiz(button, isCorrect) {
+            const buttons = document.querySelectorAll('.quiz-btn');
+            const feedback = document.getElementById('feedback-msg');
+            const keyIcon = document.getElementById('keyIcon');
+            const chestLid = document.getElementById('chestLid');
+            const chestStage = document.getElementById('chest-stage');
+            const parchment = document.getElementById('flying-parchment');
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                buttons.forEach(btn => btn.disabled = true);
+                feedback.style.color = '#34d399';
+                feedback.innerText = '✨ Sigillo spezzato! La chiave gira da sola...';
+                localStorage.setItem('dicaCompleted', 'true');
+
+                // Automatically trigger the opening sequence!
+                setTimeout(() => {
+                    keyIcon.classList.add('animating');
+                }, 600);
+
+                setTimeout(() => {
+                    chestLid.classList.add('open');
+                    spawnButterflies();
+                }, 1400);
+
+                setTimeout(() => {
+                    parchment.classList.add('emerging');
+                }, 3000);
+
+                setTimeout(() => {
+                    chestStage.classList.add('fade-out');
+                    parchment.classList.remove('emerging');
+                    parchment.classList.add('active');
+                }, 4000);
+
+            } else {
+                button.classList.add('wrong');
+                feedback.style.color = '#f87171';
+                feedback.innerText = '❌ Non è questa la verità degli abissi... Riprova.';
+                setTimeout(() => {
+                    button.classList.remove('wrong');
+                }, 1200);
+            }
+        }
+
+        function openPlaylistModal() {
+            document.getElementById('playlist-modal').classList.add('active');
+        }
+
+        function closePlaylistModal() {
+            document.getElementById('playlist-modal').classList.remove('active');
+        }
+
+        function spawnButterflies() {
+            const container = document.getElementById('butterflyContainer');
+
+            for (let i = 0; i < 40; i++) {
+                let b = document.createElement('div');
+                b.className = 'animated-butterfly';
+
+                let gradId = Math.random() > 0.5 ? 'wingGrad1' : 'wingGrad2';
+
+                b.innerHTML = `
+                    <svg viewBox="0 0 100 100" width="36" height="36">
+                        <ellipse cx="50" cy="50" rx="3" ry="18" fill="#1a0f08"/>
+                        <g class="left-wing">
+                            <path d="M50 42 Q20 15 12 32 Q8 58 50 68 Z" fill="url(#${gradId})" opacity="0.95"/>
+                        </g>
+                        <g class="right-wing">
+                            <path d="M50 42 Q80 15 88 32 Q92 58 50 68 Z" fill="url(#${gradId})" opacity="0.95"/>
+                        </g>
+                    </svg>
+                `;
+
+                b.style.left = (Math.random() * 160 - 80) + 'px';
+                b.style.top = '0px';
+
+                let dx = (Math.random() * 450 - 225) + 60;
+                let dy = -(Math.random() * 350 + 180);
+                let rot = (Math.random() * 720 - 360);
+
+                b.style.setProperty('--dx', dx + 'px');
+                b.style.setProperty('--dy', dy + 'px');
+                b.style.setProperty('--rot', rot + 'deg');
+
+                b.style.animationDuration = (Math.random() * 1.5 + 1.2) + 's';
+                b.style.animationDelay = (Math.random() * 0.4) + 's';
+
+                container.appendChild(b);
+            }
+        }
+    </script>
+</body>
+</html>
